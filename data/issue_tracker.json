@@ -1,0 +1,232 @@
+[
+  {
+    "id": "AUTH-234",
+    "title": "auth-service production deployment blocked on dependency",
+    "service": "auth-service",
+    "status": "blocked",
+    "sprint": 13,
+    "assignee": "Arjun Mehta",
+    "created": "2024-03-12",
+    "description": "The auth-service release is ready but the promotion to production is blocked on an unverified dependency. Holding at the gate until the dependency is validated. See the #deploys thread on March 14 for the hold decision."
+  },
+  {
+    "id": "AUTH-220",
+    "title": "auth-service deployment delayed in Sprint 11 due to flaky test",
+    "service": "auth-service",
+    "status": "done",
+    "sprint": 11,
+    "assignee": "Arjun Mehta",
+    "created": "2024-02-19",
+    "description": "Deployment was delayed by a day because of a flaky integration test in the login flow. Unrelated to any dependency; the test was quarantined and the deploy went out the next morning."
+  },
+  {
+    "id": "AUTH-241",
+    "title": "Rotate session signing keys",
+    "service": "auth-service",
+    "status": "done",
+    "sprint": 13,
+    "assignee": "Arjun Mehta",
+    "created": "2024-03-20",
+    "description": "Routine quarterly rotation of session signing keys. No production impact expected."
+  },
+  {
+    "id": "MOB-77",
+    "title": "Mobile Q2 release blocked",
+    "service": "mobile-app",
+    "status": "blocked",
+    "sprint": 16,
+    "assignee": "Sam Okoro",
+    "created": "2024-04-09",
+    "description": "The Q2 mobile release cannot ship. We are blocked and waiting on an upstream change before we can cut the build. See the #mobile thread on April 10."
+  },
+  {
+    "id": "MOB-70",
+    "title": "Add dark mode to mobile settings",
+    "service": "mobile-app",
+    "status": "in_progress",
+    "sprint": 16,
+    "assignee": "Sam Okoro",
+    "created": "2024-04-02",
+    "description": "Implement a dark mode toggle in the mobile settings screen. Design approved. Not a release blocker."
+  },
+  {
+    "id": "PAY-301",
+    "title": "payments-api v2: breaking change to charge contract",
+    "service": "payments-api",
+    "status": "done",
+    "sprint": 16,
+    "assignee": "Priya Nair",
+    "created": "2024-04-05",
+    "description": "Ship the v2 charge contract. This is a breaking change: the `amount_cents` field replaces `amount`. Downstream clients must update before consuming v2. Merged April 10."
+  },
+  {
+    "id": "PAY-310",
+    "title": "payments-api: fix idempotency key collision",
+    "service": "payments-api",
+    "status": "done",
+    "sprint": 15,
+    "assignee": "Priya Nair",
+    "created": "2024-03-28",
+    "description": "Rare idempotency key collision under retry storms. Patched with a longer key namespace."
+  },
+  {
+    "id": "DB-301",
+    "title": "Database migration postponed in Sprint 12",
+    "service": "data-pipeline",
+    "status": "deferred",
+    "sprint": 12,
+    "assignee": "Carlos Diaz",
+    "created": "2024-01-30",
+    "description": "We are postponing the MySQL-to-Postgres cutover that was planned for Sprint 12. Pushing to a later sprint. The staging results from DB-298 are the input to this decision."
+  },
+  {
+    "id": "DB-298",
+    "title": "Staging load test for Postgres cutover",
+    "service": "data-pipeline",
+    "status": "done",
+    "sprint": 12,
+    "assignee": "Carlos Diaz",
+    "created": "2024-01-24",
+    "description": "Ran the full load test against the Postgres staging replica. Observed replication lag climbing to 45s under peak write load, well beyond our 5s tolerance. The lag would put read replicas out of SLA during cutover. Recommend not proceeding until the lag is fixed."
+  },
+  {
+    "id": "DB-305",
+    "title": "Add partial index on orders.status",
+    "service": "data-pipeline",
+    "status": "done",
+    "sprint": 13,
+    "assignee": "Carlos Diaz",
+    "created": "2024-02-12",
+    "description": "Add a partial index to speed up the open-orders query. Implements part of ADR-0007 ergonomics."
+  },
+  {
+    "id": "OPS-150",
+    "title": "Change on-call rotation to dual coverage",
+    "service": "gateway",
+    "status": "done",
+    "sprint": 12,
+    "assignee": "Lena Fischer",
+    "created": "2024-01-08",
+    "description": "Move the overnight on-call rotation from single coverage to dual coverage (primary + secondary). Implements the action item from the December postmortem."
+  },
+  {
+    "id": "GW-180",
+    "title": "Reduce gateway rate limit to 300 req/min per key",
+    "service": "gateway",
+    "status": "done",
+    "sprint": 12,
+    "assignee": "Lena Fischer",
+    "created": "2024-01-27",
+    "description": "Lower the per-key rate limit from 1000 to 300 req/min. Remediation for the January abuse incident where one key scraped at 40x normal volume."
+  },
+  {
+    "id": "GW-175",
+    "title": "Gateway: add Retry-After header to 429 responses",
+    "service": "gateway",
+    "status": "done",
+    "sprint": 11,
+    "assignee": "Lena Fischer",
+    "created": "2024-02-02",
+    "description": "Improve client experience by returning a Retry-After header when rate limited."
+  },
+  {
+    "id": "INFRA-210",
+    "title": "Prod latency spike on Feb 22 — root cause",
+    "service": "data-pipeline",
+    "status": "done",
+    "sprint": 14,
+    "assignee": "Marcus Reed",
+    "created": "2024-02-23",
+    "description": "Investigated the Feb 22 latency spike. Root cause: the nightly data-pipeline batch job overran its window and was still running during peak traffic, saturating the shared database connection pool. The feature deploy that shipped the same day was unrelated; reverting it would not have helped. Fix: cap batch concurrency and move the window earlier."
+  },
+  {
+    "id": "INFRA-205",
+    "title": "Capacity planning for Q2",
+    "service": "gateway",
+    "status": "in_progress",
+    "sprint": 14,
+    "assignee": "Lena Fischer",
+    "created": "2024-02-15",
+    "description": "Forecast capacity for Q2 traffic growth. Routine planning, no incident."
+  },
+  {
+    "id": "INFRA-215",
+    "title": "Deploy recommendations widget to prod",
+    "service": "search-service",
+    "status": "done",
+    "sprint": 14,
+    "assignee": "Nina Patel",
+    "created": "2024-02-21",
+    "description": "Ship the new recommendations widget on Feb 22. Standard feature deploy. (Note: coincided with a latency spike that day but was not the cause — see INFRA-210.)"
+  },
+  {
+    "id": "NOTIF-88",
+    "title": "notifications-svc dropping messages",
+    "service": "notifications-svc",
+    "status": "done",
+    "sprint": 18,
+    "assignee": "Tom Becker",
+    "created": "2024-05-03",
+    "description": "Starting May 3 we saw notifications-svc dropping a fraction of messages. Messages that took longer than the visibility timeout to process were being discarded. See the #alerts thread that day."
+  },
+  {
+    "id": "NOTIF-80",
+    "title": "Add SMS channel to notifications-svc",
+    "service": "notifications-svc",
+    "status": "in_progress",
+    "sprint": 18,
+    "assignee": "Tom Becker",
+    "created": "2024-04-28",
+    "description": "Add an SMS delivery channel alongside email and push. Feature work, unrelated to reliability."
+  },
+  {
+    "id": "CHK-120",
+    "title": "Checkout error spike — root cause",
+    "service": "checkout",
+    "status": "done",
+    "sprint": 19,
+    "assignee": "Raj Iyer",
+    "created": "2024-05-20",
+    "description": "Investigated the checkout error spike on May 20. Root cause: the payments-api auth token used by checkout had expired, so charge calls were rejected. The checkout UI deploy that shipped that morning was unrelated. Fix: rotate the token and add expiry alerting."
+  },
+  {
+    "id": "CHK-115",
+    "title": "Checkout UI refresh deploy",
+    "service": "checkout",
+    "status": "done",
+    "sprint": 19,
+    "assignee": "Raj Iyer",
+    "created": "2024-05-19",
+    "description": "Ship the refreshed checkout UI on May 20. Visual changes only, no payment logic touched."
+  },
+  {
+    "id": "SRCH-60",
+    "title": "Search p99 SLA breach under load",
+    "service": "search-service",
+    "status": "done",
+    "sprint": 13,
+    "assignee": "Nina Patel",
+    "created": "2024-02-05",
+    "description": "During the Feb 5 traffic spike, search p99 latency hit 1.8s against a 400ms SLA. The service recomputed identical ranking results for popular queries. Remediation: add a read-through cache (see ADR-0011)."
+  },
+  {
+    "id": "SRCH-58",
+    "title": "Tune ranking weights for help-centre search",
+    "service": "search-service",
+    "status": "done",
+    "sprint": 12,
+    "assignee": "Nina Patel",
+    "created": "2024-01-22",
+    "description": "Adjust ranking weights so help-centre articles rank above marketing pages. Relevance tuning only."
+  },
+  {
+    "id": "GROW-45",
+    "title": "Roll back new-onboarding feature flag",
+    "service": "mobile-app",
+    "status": "done",
+    "sprint": 15,
+    "assignee": "Elena Cruz",
+    "created": "2024-03-22",
+    "description": "Roll back the `new-onboarding` flag to the classic flow. Decision driven by the EXP-12 experiment readout."
+  }
+]

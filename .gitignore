@@ -1,0 +1,22 @@
+# Secrets & local state
+.env
+var/
+*.db
+*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# OS
+.DS_Store
+
+# Local-only docs (internal planning + one-pager, not shipped to the public repo)
+supporting-docs/

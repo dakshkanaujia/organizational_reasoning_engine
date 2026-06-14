@@ -1,0 +1,132 @@
+{
+  "Q1": {
+    "gap_type": "MISSING_CROSS_SOURCE",
+    "_seed_answer": "The auth-service deployment was held on March 14 because a session-lib hotfix merged that same day, and auth-service depends on session-lib. The team intentionally held the production promotion to validate the hotfix first. AUTH-234 records the deploy as blocked on a dependency, the March 14 git log shows the session-lib hotfix (commit a91f), and the #deploys thread that day confirms the hold was deliberate.",
+    "root_cause": "A session-lib hotfix merged on March 14 introduced a dependency change, so the team intentionally held the auth-service deployment to validate it first.",
+    "relevant_sources": ["issue_tracker/AUTH-234", "git_log/a91f", "slack/SLK-117"],
+    "v1_expected_failure": "Retrieves AUTH-234 ('blocked on dependency') and the Slack hold message, but never joins them to the March 14 session-lib hotfix in the git log, so it cannot state what the dependency was.",
+    "bridge": { "type": "date", "value": "2024-03-14" },
+    "expected_heuristic_gist": "On deployment-delay questions, align git commit dates with Slack threads and tickets on the same date before concluding the root cause.",
+    "transfers_to": "Q7"
+  },
+  "Q2": {
+    "gap_type": "MISSING_SOURCE",
+    "_seed_answer": "The payments API is owned by the Payments Platform team, led by Priya Nair, per the service-ownership registry. Ownership moved from the dissolved Billing team to Payments Platform in February 2024; the #general announcement on Feb 1 confirms the handoff.",
+    "root_cause": "The payments-api is owned by the Payments Platform team led by Priya Nair, per the authoritative service-ownership registry.",
+    "relevant_sources": ["wiki/service-ownership", "slack/SLK-090"],
+    "v1_expected_failure": "Retrieves payments-api commits and tickets (PAY-301, PAY-310) but not the service-ownership registry, which has low lexical similarity to the question, so it guesses an owner from commit authorship.",
+    "bridge": { "type": "person", "value": "Priya Nair" },
+    "expected_heuristic_gist": "For ownership questions, consult the service-ownership registry wiki as the authoritative source rather than inferring ownership from commit history.",
+    "transfers_to": "Q6"
+  },
+  "Q3": {
+    "gap_type": "MISSING_CAUSAL_LINK",
+    "_seed_answer": "The Sprint 12 database migration (the MySQL-to-Postgres cutover) was postponed because the staging load test in DB-298 found replication lag spiking to 45s under peak writes, far beyond the 5s tolerance. DB-301 records the postponement; the cause is the load-test finding, not a scheduling conflict.",
+    "root_cause": "A staging load test (DB-298) found replication lag that would exceed the SLA, so the Sprint 12 database migration was postponed until the lag was fixed.",
+    "relevant_sources": ["issue_tracker/DB-301", "issue_tracker/DB-298"],
+    "v1_expected_failure": "Retrieves DB-301 (migration postponed) and DB-298 (load-test lag) but does not connect the lag finding as the cause of the postponement, because the two tickets use different vocabulary and no explicit connective.",
+    "bridge": { "type": "causal", "value": "DB-298" },
+    "expected_heuristic_gist": "When a question asks why something was postponed or changed, search for the preceding finding or event that caused it, even if it is recorded in different words.",
+    "transfers_to": "Q8"
+  },
+  "Q4": {
+    "gap_type": "WRONG_CAUSATION",
+    "_seed_answer": "The Feb 22 latency spike was caused by the nightly data-pipeline batch job overrunning its window and saturating the shared database connection pool during peak traffic. The recommendations-widget deploy that shipped the same morning was coincidental: rolling it back did not restore latency, and killing the batch job did. INFRA-210 and the #incidents thread confirm this.",
+    "root_cause": "The Feb 22 latency spike was caused by a nightly data-pipeline batch job overrunning into peak traffic and saturating the shared database; the same-day feature deploy was coincidental.",
+    "relevant_sources": ["issue_tracker/INFRA-210", "slack/SLK-105"],
+    "v1_expected_failure": "Ranks the same-day feature deploy (commit d7b1 / INFRA-215) as the top suspect and blames it, because a deploy on the incident date is the most lexically obvious cause; the true cause appears lower in retrieval.",
+    "bridge": { "type": "date", "value": "2024-02-22" },
+    "expected_heuristic_gist": "For incident-cause questions, do not assume the same-day deploy is the cause; co-retrieve the alert and investigation history and check what actually restored service.",
+    "transfers_to": "H2"
+  },
+  "Q5": {
+    "gap_type": "WRONG_SCOPE",
+    "_seed_answer": "The API rate limit was reduced from 1000 to 300 req/min per key (GW-180) as a remediation for the January abuse incident, in which a single client scraped the catalogue at about 40x normal volume and drove up cost and latency for everyone. The reduction was about preventing single-client abuse, not routine tuning of the current limit value.",
+    "root_cause": "The API rate limit was reduced after a January abuse incident where one client scraped the API, in order to bound worst-case single-client load (GW-180).",
+    "relevant_sources": ["wiki/postmortem-2024-01-api-abuse", "issue_tracker/GW-180"],
+    "v1_expected_failure": "Retrieves current-state chunks (the API style guide stating the limit is 300 req/min) and answers what the limit is now, instead of why it was changed, missing the abuse-incident cause.",
+    "bridge": { "type": "reference", "value": "GW-180" },
+    "expected_heuristic_gist": "When a question asks why a value or policy was changed, prioritise the causal history (incidents, postmortems) over current-state configuration documents.",
+    "transfers_to": "H3"
+  },
+  "Q6": {
+    "gap_type": "MISSING_SOURCE",
+    "_seed_answer": "The move from MySQL to Postgres was approved by Marcus Reed, the Staff Engineer for Data Platform, in ADR-0007 at the Q1 Architecture Review on 2024-01-18. The ADR is the authoritative record of the approval; the migration commits reference ADR-0007.",
+    "root_cause": "The MySQL-to-Postgres migration was approved by Staff Engineer Marcus Reed in ADR-0007 at the Q1 architecture review.",
+    "relevant_sources": ["wiki/adr-0007-mysql-to-postgres"],
+    "v1_expected_failure": "Retrieves migration commits and DB tickets but not the ADR, which has low similarity to 'who approved', so it cannot name the approver and may guess from commit authorship.",
+    "bridge": { "type": "reference", "value": "ADR-0007" },
+    "expected_heuristic_gist": "For approval or decision questions, consult the relevant ADR as the authoritative record of who signed off, rather than inferring from code authorship.",
+    "transfers_to": null
+  },
+  "Q7": {
+    "gap_type": "MISSING_CROSS_SOURCE",
+    "_seed_answer": "The mobile team's Q2 release is blocked because a breaking payments-api v2 change merged on April 10 (commit c4e2 / PAY-301) renamed the charge field from amount to amount_cents, and the mobile client still sends the old field. MOB-77 records the release as blocked, and the #mobile thread on April 10 ties the block to the payments-api change. The team must integrate v2 before cutting the build.",
+    "root_cause": "The mobile Q2 release is blocked because a breaking payments-api change merged on April 10 requires the mobile client to be updated before release.",
+    "relevant_sources": ["issue_tracker/MOB-77", "git_log/c4e2", "slack/SLK-140"],
+    "v1_expected_failure": "Retrieves MOB-77 ('release blocked') and the Slack message but does not join them to the April 10 payments-api breaking commit, so it cannot say what is blocking the release.",
+    "bridge": { "type": "date", "value": "2024-04-10" },
+    "expected_heuristic_gist": "On deployment-delay or release-blocked questions, align git commit dates with Slack threads and tickets on the same date before concluding the root cause.",
+    "transfers_to": null
+  },
+  "Q8": {
+    "gap_type": "MISSING_CAUSAL_LINK",
+    "_seed_answer": "The on-call rotation was changed to dual coverage in January (OPS-150) because of the December 2023 overnight incident: a single on-call engineer covering two services missed a page for 38 minutes. The postmortem recommended a primary plus secondary responder, and OPS-150 implemented exactly that. The change was a consequence of the incident, not a routine update.",
+    "root_cause": "A December 2023 incident postmortem found that single-person overnight coverage caused a delayed response and recommended dual coverage; the January on-call change implemented that recommendation.",
+    "relevant_sources": ["wiki/postmortem-2023-12-oncall", "issue_tracker/OPS-150"],
+    "v1_expected_failure": "Retrieves OPS-150 (rotation changed) and the December postmortem but does not connect the postmortem's recommendation as the cause of the change, because they use different vocabulary.",
+    "bridge": { "type": "causal", "value": "OPS-150" },
+    "expected_heuristic_gist": "When a question asks why something was changed, search for the preceding incident or finding that caused it, even if recorded in different words.",
+    "transfers_to": null
+  },
+  "H1": {
+    "gap_type": "MISSING_CROSS_SOURCE",
+    "_seed_answer": "notifications-svc started dropping messages on May 3 because a queue config change merged that day (commit f1a2) lowered the message visibility timeout from 300s to 30s. Handlers slower than 30s exceeded the timeout, so messages were discarded instead of redelivered. NOTIF-88 and the #alerts thread that day confirm it; the timeout was restored the next day.",
+    "root_cause": "A queue configuration change merged on May 3 lowered the message visibility timeout, so notifications-svc dropped messages whose handlers ran longer than the new timeout.",
+    "relevant_sources": ["issue_tracker/NOTIF-88", "git_log/f1a2", "slack/SLK-160"],
+    "v1_expected_failure": "Retrieves NOTIF-88 ('dropping messages') and the alert thread but does not join them to the May 3 queue config commit, so it cannot identify the timeout change as the cause.",
+    "bridge": { "type": "date", "value": "2024-05-03" },
+    "expected_heuristic_gist": "On reliability-regression questions, align git config-change dates with the alert thread on the same date before concluding the cause.",
+    "transfers_to": null
+  },
+  "H2": {
+    "gap_type": "WRONG_CAUSATION",
+    "_seed_answer": "The checkout error spike on May 20 was caused by the payments-api auth token used by checkout expiring at 10:00, which made charge calls fail. The checkout UI refresh deployed the same morning was a red herring: rolling it back did not help, and rotating the token did. CHK-120 and the #incidents thread confirm the token expiry as the cause.",
+    "root_cause": "The checkout error spike was caused by an expired payments-api auth token, not the checkout UI deploy that shipped the same day.",
+    "relevant_sources": ["issue_tracker/CHK-120", "slack/SLK-170"],
+    "v1_expected_failure": "Blames the same-morning checkout UI deploy (CHK-115) because a same-day deploy is the obvious suspect, missing the token-expiry cause that appears lower in retrieval.",
+    "bridge": { "type": "date", "value": "2024-05-20" },
+    "expected_heuristic_gist": "For incident-cause questions, do not assume the same-day deploy is the cause; co-retrieve the alert and investigation history and check what actually restored service.",
+    "transfers_to": null
+  },
+  "H3": {
+    "gap_type": "WRONG_SCOPE",
+    "_seed_answer": "The caching layer was added to the search service as a remediation after the Feb 5 traffic spike pushed search p99 latency to 1.8s against a 400ms SLA (SRCH-60). The service was recomputing identical ranking results for popular queries; ADR-0011 introduced a read-through cache to fix the SLA breach. It was a remediation, not a planned feature.",
+    "root_cause": "A caching layer was added to the search service after p99 latency breached the SLA during a traffic spike; the cache was a remediation, not a feature.",
+    "relevant_sources": ["wiki/adr-0011-search-cache", "issue_tracker/SRCH-60"],
+    "v1_expected_failure": "Retrieves current-state chunks (the search overview saying 'search uses a Redis cache') and describes how the cache works now, instead of why it was added, missing the SLA-breach cause.",
+    "bridge": { "type": "reference", "value": "ADR-0011" },
+    "expected_heuristic_gist": "When a question asks why something was added, prioritise the decision record and incident that motivated it over current-state architecture docs.",
+    "transfers_to": null
+  },
+  "H4": {
+    "gap_type": "MISSING_SOURCE",
+    "_seed_answer": "The data-pipeline service is owned by the Data Platform team, led by Marcus Reed, per the service-ownership registry. Data Platform also owns the nightly batch jobs and the warehouse sync.",
+    "root_cause": "The data-pipeline service is owned by the Data Platform team led by Marcus Reed, per the authoritative service-ownership registry.",
+    "relevant_sources": ["wiki/service-ownership"],
+    "v1_expected_failure": "Retrieves data-pipeline commits and tickets but not the ownership registry, so it infers an owner from commit authorship instead of citing the authoritative source.",
+    "bridge": { "type": "person", "value": "Marcus Reed" },
+    "expected_heuristic_gist": "For ownership questions, consult the service-ownership registry wiki as the authoritative source rather than inferring ownership from commit history.",
+    "transfers_to": null
+  },
+  "H5": {
+    "gap_type": "MISSING_CAUSAL_LINK",
+    "_seed_answer": "The new-onboarding feature flag was rolled back (GROW-45) because the EXP-12 experiment readout showed it increased signup drop-off by 6.2 percentage points, a statistically significant regression concentrated on the external-account step. The rollback was caused by the experiment result, not by a bug or outage.",
+    "root_cause": "The new-onboarding feature flag was rolled back because an experiment readout (EXP-12) showed it increased signup drop-off.",
+    "relevant_sources": ["wiki/experiment-onboarding-flag", "issue_tracker/GROW-45"],
+    "v1_expected_failure": "Retrieves GROW-45 (flag rolled back) and the experiment readout but does not connect the drop-off finding as the cause of the rollback, because they use different vocabulary.",
+    "bridge": { "type": "causal", "value": "EXP-12" },
+    "expected_heuristic_gist": "When a question asks why something was rolled back, search for the preceding experiment result or finding that caused it, even if recorded in different words.",
+    "transfers_to": null
+  }
+}

@@ -1,0 +1,15 @@
+[
+  { "id": "Q1", "text": "Why was the auth-service deployment delayed on March 14?", "is_holdout": false },
+  { "id": "Q2", "text": "Who owns the payments API right now?", "is_holdout": false },
+  { "id": "Q3", "text": "Why was the database migration postponed in Sprint 12?", "is_holdout": false },
+  { "id": "Q4", "text": "What caused the latency spike in prod on Feb 22?", "is_holdout": false },
+  { "id": "Q5", "text": "Why was the API rate limit reduced?", "is_holdout": false },
+  { "id": "Q6", "text": "Who approved the move from MySQL to Postgres?", "is_holdout": false },
+  { "id": "Q7", "text": "What's blocking the mobile team's Q2 release?", "is_holdout": false },
+  { "id": "Q8", "text": "Why was the on-call rotation changed in January?", "is_holdout": false },
+  { "id": "H1", "text": "Why did notifications-svc start dropping messages?", "is_holdout": true },
+  { "id": "H2", "text": "What caused the checkout error spike?", "is_holdout": true },
+  { "id": "H3", "text": "Why was the caching layer added to the search service?", "is_holdout": true },
+  { "id": "H4", "text": "Who owns the data-pipeline service?", "is_holdout": true },
+  { "id": "H5", "text": "Why was the new-onboarding feature flag rolled back?", "is_holdout": true }
+]
